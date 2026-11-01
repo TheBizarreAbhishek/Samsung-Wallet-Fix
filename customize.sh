@@ -202,7 +202,7 @@ print_banner
 SEP
 I "Module     : Samsung Wallet Fix ($MODID)"
 I "Target     : $SPAY_PKG"
-I "Spoof      : Galaxy M32 (SM-M325F) India/INS"
+I "Spoof      : Galaxy M15 5G (SM-M156B) India/INS"
 I "Engine     : TargetedFix Zygisk v4 (patched)"
 $IS_UPDATE && I "Mode       : MODULE UPDATE" || I "Mode       : FRESH INSTALL"
 SEP
@@ -210,7 +210,7 @@ SEP
 S "Registering Zygisk hook..."
 OK "Hook bound  → $SPAY_PKG"
 S "Loading spoof profile..."
-OK "Profile     → MANUFACTURER=samsung  MODEL=SM-M325F"
+OK "Profile     → MANUFACTURER=samsung  MODEL=SM-M156B"
 OK "Scope       → App-only (system-wide untouched)"
 SEP
 

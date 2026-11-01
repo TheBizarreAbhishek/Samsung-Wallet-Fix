@@ -1,6 +1,7 @@
 *.apk
 *.zip
 *.tar.gz
+*.class
 __pycache__/
 *.pyc
 .DS_Store

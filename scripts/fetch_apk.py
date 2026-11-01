@@ -7,37 +7,39 @@ Used by GitHub Actions workflow to check for updates from Samsung servers.
 import re
 import sys
 import os
-import requests
+import urllib.request
 
 SAMSUNG_API = (
     "https://vas.samsungapps.com/stub/stubDownload.as"
     "?appId=com.samsung.android.spaymini"
-    "&deviceId=SM-M325F"
-    "&mcc=404&mnc=20&csc=INS"
-    "&sdkVer=30&pd=0"
+    "&deviceId=SM-M156B"
+    "&mcc=404&mnc=45&csc=INS"
+    "&sdkVer=34&pd=0"
     "&systemId=1608665720954"
     "&callerId=com.sec.android.app.samsungapps"
     "&abiType=64&extuk=0191d6627f38685f"
 )
 
 def main():
-    print("Querying Samsung Galaxy Store API...")
+    print("Querying Samsung Galaxy Store API for Galaxy M15 5G (SM-M156B)...")
     try:
-        resp = requests.get(SAMSUNG_API, timeout=15).text
+        req = urllib.request.Request(SAMSUNG_API, headers={"User-Agent": "SamsungApps"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = resp.read().decode("utf-8", errors="replace")
     except Exception as e:
         print(f"ERROR: {e}")
         sys.exit(1)
 
-    rc = re.search(r"<resultCode>(\d+)</resultCode>", resp)
+    rc = re.search(r"<resultCode>(\d+)</resultCode>", data)
     if not rc or rc.group(1) != "1":
-        msg = re.search(r"<resultMsg>([^<]+)</resultMsg>", resp)
+        msg = re.search(r"<resultMsg>([^<]+)</resultMsg>", data)
         print(f"Samsung API Error: {msg.group(1) if msg else 'Unknown'}")
         sys.exit(1)
 
-    uri = re.search(r"downloadURI><!\[CDATA\[([^\]]+)\]\]>", resp).group(1)
-    vc  = re.search(r"<versionCode>(\d+)</versionCode>", resp).group(1)
-    vn  = re.search(r"<versionName>([^<]+)</versionName>", resp).group(1)
-    sz  = re.search(r"<contentSize>(\d+)</contentSize>", resp).group(1)
+    uri = re.search(r"downloadURI><!\[CDATA\[([^\]]+)\]\]>", data).group(1)
+    vc  = re.search(r"<versionCode>(\d+)</versionCode>", data).group(1)
+    vn  = re.search(r"<versionName>([^<]+)</versionName>", data).group(1)
+    sz  = re.search(r"<contentSize>(\d+)</contentSize>", data).group(1)
 
     print(f"Found: Samsung Pay Mini v{vn} (code: {vc}), size: {int(sz)//(1024*1024)} MB")
 

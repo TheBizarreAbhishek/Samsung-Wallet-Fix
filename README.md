@@ -10,7 +10,7 @@ Standard system-wide prop spoofing (`system.prop`) changes device identity for *
 
 - **Zygisk targeted hook** — spoofing is injected only into the `com.samsung.android.spaymini` process at launch time
 - **No global side effects** — all other apps see your real device identity
-- **Spoof profile**: Galaxy M32 (`SM-M325F`, India/INS) — a device that officially supports Samsung Pay Mini
+- **Spoof profile**: Galaxy M15 5G (`SM-M156B`, India/INS) — a device that officially supports Samsung Pay Mini
 
 ---
 

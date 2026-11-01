@@ -102,6 +102,7 @@ jobs:
             -x "*.git/*" \
             -x ".github/*" \
             -x "scripts/*" \
+            -x "src_build/*" \
             -x "*.py" \
             -x "*.apk" \
             -x "*.zip" \
@@ -184,7 +185,7 @@ jobs:
           | Version | \`${VN}\` |
           | Version Code | \`${VC}\` |
           | Source | Samsung Galaxy Store (India/INS) |
-          | Spoof Profile | Galaxy M32 (\`SM-M325F\`) |
+          | Spoof Profile | Galaxy M15 5G (\`SM-M156B\`) |
 
           ### How to update
           > Root manager will show **Samsung Wallet Fix — Update available**
