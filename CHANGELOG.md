@@ -1,3 +1,4 @@
+## [spay-v5.8.15] - 2026-12-16\n- 📱 Samsung Pay Mini updated to v5.8.15\n- 🤖 Auto-released via GitHub Actions\n- 📦 APK from Samsung Galaxy Store (India/INS)\n
 ## [spay-v5.6.64] - 2026-11-01\n- 📱 Samsung Pay Mini updated to v5.6.64\n- 🤖 Auto-released via GitHub Actions\n- 📦 APK from Samsung Galaxy Store (India/INS)\n
 ## [spay-v5.6.43] - 2026-07-01
 - 🆕 Samsung Pay Mini updated to v5.6.43
