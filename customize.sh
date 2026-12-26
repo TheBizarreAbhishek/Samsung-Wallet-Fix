@@ -13,8 +13,14 @@ IS_UPDATE=false
 
 # ─── Config Preservation (on update) ──────────────────────────────────────────
 if $IS_UPDATE && [ -d "$LIVE_PATH/config" ] && [ "$(ls -A "$LIVE_PATH/config")" ]; then
-  rm -rf "$MODPATH/config"
-  cp -af "$LIVE_PATH/config" "$MODPATH/"
+  # Always preserve user's target.txt
+  if [ -f "$LIVE_PATH/config/target.txt" ]; then
+    cp -af "$LIVE_PATH/config/target.txt" "$MODPATH/config/target.txt"
+  fi
+  # Only preserve fix.prop if it already has the updated device/name props
+  if [ -f "$LIVE_PATH/config/fix.prop" ] && grep -q '^ro\.product\.device=' "$LIVE_PATH/config/fix.prop" 2>/dev/null; then
+    cp -af "$LIVE_PATH/config/fix.prop" "$MODPATH/config/fix.prop"
+  fi
 fi
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -105,25 +111,24 @@ grant_permissions() {
     android.permission.SEND_SMS \
     android.permission.RECEIVE_SMS \
     android.permission.READ_SMS \
-    android.permission.POST_NOTIFICATIONS \
-    android.permission.NFC \
-    android.permission.INTERNET"
+    android.permission.POST_NOTIFICATIONS"
 
   local count=0
-  for perm in $static_perms; do
-    pm grant "$SPAY_PKG" "$perm" >/dev/null 2>&1 && count=$((count+1))
-  done
-
-  # Dynamic permissions from package dump
-  local dynamic=$(dumpsys package "$SPAY_PKG" 2>/dev/null \
-    | grep "android.permission\." \
-    | sed -E 's/^[[:space:]]+//;s/:[[:space:]]*$//' \
+  # Parse only ungranted runtime permissions from dumpsys to avoid slow no-op calls
+  local ungranted=$(dumpsys package "$SPAY_PKG" 2>/dev/null \
+    | awk '/runtime permissions:/{in_rt=1; next} in_rt && /^    [A-Za-z]/{in_rt=0} in_rt && /granted=false/{print}' \
+    | sed -E 's/^[[:space:]]+([^:]+):.*/\1/' \
     | sort -u)
-  for perm in $dynamic; do
-    pm grant "$SPAY_PKG" "$perm" >/dev/null 2>&1 && count=$((count+1))
+
+  for perm in $static_perms $ungranted; do
+    case "$perm" in
+      android.permission.*)
+        pm grant "$SPAY_PKG" "$perm" >/dev/null 2>&1 && count=$((count+1))
+        ;;
+    esac
   done
 
-  OK "Granted $count permissions to $SPAY_PKG"
+  OK "Granted $count runtime permissions to $SPAY_PKG"
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
